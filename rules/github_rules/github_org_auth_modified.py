@@ -1,6 +1,6 @@
 AUTH_CHANGE_EVENTS = [
-    "org.saml_disabled",
-    "org.saml_enabled",
+    "org.disable_saml",
+    "org.enable_saml",
     "org.disable_two_factor_requirement",
     "org.enable_two_factor_requirement",
     "org.update_saml_provider_settings",
