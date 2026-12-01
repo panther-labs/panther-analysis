@@ -60,7 +60,7 @@ Tests:
         "p_log_type": "GitHub.Audit",
         "programmatic_access_type": "GitHub App server-to-server token",
         "repo": "my-org/my-other-repo",
-        "repo_id": 551635469,
+        "repo_id": 987654321,
         "token_id": "1111111111111",
       }
   - Name: Bot Override on an Expected Release Branch
@@ -79,6 +79,53 @@ Tests:
         "repo": "my-org/my-repo",
         "repo_id": 243627255,
         "token_id": "1111111111111",
+      }
+  - Name: Bot Override by the Deployment Config Sync
+    ExpectedResult: false
+    Log:
+      {
+        "action": "protected_branch.policy_override",
+        "actor": "panther-windmill-bot",
+        "actor_id": "12345678",
+        "actor_is_bot": true,
+        "branch": "refs/heads/main",
+        "created_at": "2025-12-01 09:05:12.000000000",
+        "org": "my-org",
+        "p_log_type": "GitHub.Audit",
+        "repo": "my-org/my-deploy-configs",
+        "repo_id": 551635469,
+      }
+  - Name: App Token Override on the Deployment Config Repository
+    ExpectedResult: true
+    Log:
+      {
+        "action": "protected_branch.policy_override",
+        "actor": "some-app[bot]",
+        "actor_id": "12345678",
+        "actor_is_bot": true,
+        "branch": "refs/heads/main",
+        "created_at": "2025-12-01 09:05:12.000000000",
+        "org": "my-org",
+        "p_log_type": "GitHub.Audit",
+        "programmatic_access_type": "GitHub App server-to-server token",
+        "repo": "my-org/my-deploy-configs",
+        "repo_id": 551635469,
+        "token_id": "1111111111111",
+      }
+  - Name: Deployment Config Sync Bot Override on Another Branch
+    ExpectedResult: true
+    Log:
+      {
+        "action": "protected_branch.policy_override",
+        "actor": "panther-windmill-bot",
+        "actor_id": "12345678",
+        "actor_is_bot": true,
+        "branch": "refs/heads/develop",
+        "created_at": "2025-12-01 09:05:12.000000000",
+        "org": "my-org",
+        "p_log_type": "GitHub.Audit",
+        "repo": "my-org/my-deploy-configs",
+        "repo_id": 551635469,
       }
   - Name: Human Admin Override
     ExpectedResult: false

@@ -3,11 +3,13 @@ from panther_github_helpers import github_alert_context
 
 APP_TOKEN_TYPE = "GitHub App server-to-server token"
 
-# Protected-branch writes the organisation's own automation is expected to make,
-# keyed on the audit event's numeric repo_id so no repository name is published here.
+# Protected-branch writes the organisation's own automation is expected to make, keyed on the
+# audit event's numeric repo_id so no repository name is published here. A list of branch
+# patterns allows any bot actor; a dict also requires the actor to be in its "actors" set.
 EXPECTED_BOT_OVERRIDES = {
     "256069557": ["refs/heads/main"],
     "499630320": ["refs/heads/main"],
+    "551635469": {"patterns": ["refs/heads/main"], "actors": {"panther-windmill-bot"}},
     "243627255": ["refs/heads/release-*"],
 }
 
@@ -21,8 +23,12 @@ def is_bot_actor(event):
 
 
 def is_expected_override(event):
-    patterns = EXPECTED_BOT_OVERRIDES.get(str(event.get("repo_id", "")), [])
-    return pattern_match_list(event.get("branch", ""), patterns)
+    expected = EXPECTED_BOT_OVERRIDES.get(str(event.get("repo_id", "")), [])
+    if isinstance(expected, dict):
+        if event.get("actor", "") not in expected["actors"]:
+            return False
+        expected = expected["patterns"]
+    return pattern_match_list(event.get("branch", ""), expected)
 
 
 def rule(event):
