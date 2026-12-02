@@ -29,15 +29,15 @@ Runbook: |
   5. Notify Security.
 Reference: https://docs.github.com/en/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/audit-log-events-for-your-organization#protected_branch
 Tests:
-  - Name: Bot Override on a Branch Where No Automation Writes
+  - Name: Automation App Override on a Branch Outside Its Allowed List
     ExpectedResult: true
     Log:
       {
         "action": "protected_branch.policy_override",
-        "actor": "my-automation[bot]",
+        "actor": "panther-app-automation[bot]",
         "actor_id": "12345678",
         "actor_is_bot": true,
-        "branch": "refs/heads/main",
+        "branch": "refs/heads/develop",
         "created_at": "2025-10-15 18:45:47.048000000",
         "org": "my-org",
         "p_log_type": "GitHub.Audit",
@@ -68,7 +68,7 @@ Tests:
     Log:
       {
         "action": "protected_branch.policy_override",
-        "actor": "my-automation[bot]",
+        "actor": "panther-app-automation[bot]",
         "actor_id": "12345678",
         "actor_is_bot": true,
         "branch": "refs/heads/release-1.140",
@@ -78,6 +78,159 @@ Tests:
         "programmatic_access_type": "GitHub App server-to-server token",
         "repo": "my-org/my-repo",
         "repo_id": 243627255,
+        "token_id": "1111111111111",
+      }
+  - Name: Other App Override on an Expected Release Branch
+    ExpectedResult: true
+    Log:
+      {
+        "action": "protected_branch.policy_override",
+        "actor": "some-app[bot]",
+        "actor_id": "12345678",
+        "actor_is_bot": true,
+        "branch": "refs/heads/release-1.140",
+        "created_at": "2025-10-15 18:45:47.048000000",
+        "org": "my-org",
+        "p_log_type": "GitHub.Audit",
+        "programmatic_access_type": "GitHub App server-to-server token",
+        "repo": "my-org/my-repo",
+        "repo_id": 243627255,
+        "token_id": "1111111111111",
+      }
+  - Name: Automation App Override on the Release Repository Main Branch
+    ExpectedResult: false
+    Log:
+      {
+        "action": "protected_branch.policy_override",
+        "actor": "panther-app-automation[bot]",
+        "actor_id": "12345678",
+        "actor_is_bot": true,
+        "branch": "refs/heads/main",
+        "created_at": "2025-10-15 18:45:47.048000000",
+        "org": "my-org",
+        "p_log_type": "GitHub.Audit",
+        "programmatic_access_type": "GitHub App server-to-server token",
+        "repo": "my-org/my-repo",
+        "repo_id": 243627255,
+        "token_id": "1111111111111",
+      }
+  - Name: Other App Override on the Release Repository Main Branch
+    ExpectedResult: true
+    Log:
+      {
+        "action": "protected_branch.policy_override",
+        "actor": "some-app[bot]",
+        "actor_id": "12345678",
+        "actor_is_bot": true,
+        "branch": "refs/heads/main",
+        "created_at": "2025-10-15 18:45:47.048000000",
+        "org": "my-org",
+        "p_log_type": "GitHub.Audit",
+        "programmatic_access_type": "GitHub App server-to-server token",
+        "repo": "my-org/my-repo",
+        "repo_id": 243627255,
+        "token_id": "1111111111111",
+      }
+  - Name: Automation App Override on the Infrastructure Repository
+    ExpectedResult: false
+    Log:
+      {
+        "action": "protected_branch.policy_override",
+        "actor": "panther-app-automation[bot]",
+        "actor_id": "12345678",
+        "actor_is_bot": true,
+        "branch": "refs/heads/main",
+        "created_at": "2025-10-15 18:45:47.048000000",
+        "org": "my-org",
+        "p_log_type": "GitHub.Audit",
+        "programmatic_access_type": "GitHub App server-to-server token",
+        "repo": "my-org/my-infra-repo",
+        "repo_id": 256069557,
+        "token_id": "1111111111111",
+      }
+  - Name: Other App Override on the Infrastructure Repository
+    ExpectedResult: true
+    Log:
+      {
+        "action": "protected_branch.policy_override",
+        "actor": "some-app[bot]",
+        "actor_id": "12345678",
+        "actor_is_bot": true,
+        "branch": "refs/heads/main",
+        "created_at": "2025-10-15 18:45:47.048000000",
+        "org": "my-org",
+        "p_log_type": "GitHub.Audit",
+        "programmatic_access_type": "GitHub App server-to-server token",
+        "repo": "my-org/my-infra-repo",
+        "repo_id": 256069557,
+        "token_id": "1111111111111",
+      }
+  - Name: Automation App Override on Another Infrastructure Repository Branch
+    ExpectedResult: true
+    Log:
+      {
+        "action": "protected_branch.policy_override",
+        "actor": "panther-app-automation[bot]",
+        "actor_id": "12345678",
+        "actor_is_bot": true,
+        "branch": "refs/heads/develop",
+        "created_at": "2025-10-15 18:45:47.048000000",
+        "org": "my-org",
+        "p_log_type": "GitHub.Audit",
+        "programmatic_access_type": "GitHub App server-to-server token",
+        "repo": "my-org/my-infra-repo",
+        "repo_id": 256069557,
+        "token_id": "1111111111111",
+      }
+  - Name: Automation App Override on the Access Repository
+    ExpectedResult: false
+    Log:
+      {
+        "action": "protected_branch.policy_override",
+        "actor": "panther-app-automation[bot]",
+        "actor_id": "12345678",
+        "actor_is_bot": true,
+        "branch": "refs/heads/main",
+        "created_at": "2025-10-15 18:45:47.048000000",
+        "org": "my-org",
+        "p_log_type": "GitHub.Audit",
+        "programmatic_access_type": "GitHub App server-to-server token",
+        "repo": "my-org/my-access-repo",
+        "repo_id": 499630320,
+        "token_id": "1111111111111",
+      }
+  - Name: Other App Override on the Access Repository
+    ExpectedResult: true
+    Log:
+      {
+        "action": "protected_branch.policy_override",
+        "actor": "some-app[bot]",
+        "actor_id": "12345678",
+        "actor_is_bot": true,
+        "branch": "refs/heads/main",
+        "created_at": "2025-10-15 18:45:47.048000000",
+        "org": "my-org",
+        "p_log_type": "GitHub.Audit",
+        "programmatic_access_type": "GitHub App server-to-server token",
+        "repo": "my-org/my-access-repo",
+        "repo_id": 499630320,
+        "token_id": "1111111111111",
+      }
+  - Name: Automation App Override on Another Access Repository Branch
+    ExpectedResult: true
+    Log:
+      {
+        "action": "protected_branch.policy_override",
+        "actor": "panther-app-automation[bot]",
+        "actor_id": "12345678",
+        "actor_is_bot": true,
+        "branch": "refs/heads/develop",
+        "created_at": "2025-10-15 18:45:47.048000000",
+        "org": "my-org",
+        "p_log_type": "GitHub.Audit",
+        "programmatic_access_type": "GitHub App server-to-server token",
+        "repo": "my-org/my-access-repo",
+        "repo_id": 499630320,
         "token_id": "1111111111111",
       }
   - Name: Bot Override by the Deployment Config Sync

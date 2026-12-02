@@ -7,10 +7,13 @@ APP_TOKEN_TYPE = "GitHub App server-to-server token"
 # audit event's numeric repo_id so no repository name is published here. A list of branch
 # patterns allows any bot actor; a dict also requires the actor to be in its "actors" set.
 EXPECTED_BOT_OVERRIDES = {
-    "256069557": ["refs/heads/main"],
-    "499630320": ["refs/heads/main"],
+    "256069557": {"patterns": ["refs/heads/main"], "actors": {"panther-app-automation[bot]"}},
+    "499630320": {"patterns": ["refs/heads/main"], "actors": {"panther-app-automation[bot]"}},
     "551635469": {"patterns": ["refs/heads/main"], "actors": {"panther-windmill-bot"}},
-    "243627255": ["refs/heads/release-*"],
+    "243627255": {
+        "patterns": ["refs/heads/main", "refs/heads/release-*"],
+        "actors": {"panther-app-automation[bot]"},
+    },
 }
 
 
