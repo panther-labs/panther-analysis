@@ -5,7 +5,6 @@ EMBARGO_COUNTRY_CODES = {
     "CU",  # Cuba
     "IR",  # Iran
     "KP",  # DPRK
-    "SY",  # Syria
 }
 
 
