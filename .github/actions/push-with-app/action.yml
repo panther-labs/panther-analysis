@@ -1,0 +1,54 @@
+name: Push with GitHub App
+description: Create a verified commit and publish it to a branch using a caller-supplied GitHub App installation token
+
+inputs:
+  github_token:
+    description: App installation token with contents write access to the target repository
+    required: true
+  repository:
+    description: Target repository in owner/repo format
+    required: false
+    default: ${{ github.repository }}
+  working_directory:
+    description: Root directory of the checked-out target repository
+    required: false
+    default: "."
+  branch:
+    description: Target branch whose tip must match local HEAD if it already exists
+    required: true
+  create_branch:
+    description: Create a missing target branch from local HEAD and the verified changes
+    required: false
+    default: "false"
+  message:
+    description: Commit message
+    required: true
+
+outputs:
+  changes_pushed:
+    description: "true if changes were published, false if there were no changes"
+    value: ${{ steps.push.outputs.changes_pushed }}
+  commit_sha:
+    description: Published commit SHA, or the existing HEAD when there are no changes
+    value: ${{ steps.push.outputs.commit_sha }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up uv
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        enable-cache: "false"
+
+    - name: Commit and push changes
+      id: push
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        GITHUB_TOKEN: ${{ inputs.github_token }}
+        TARGET_REPOSITORY: ${{ inputs.repository }}
+        WORKING_DIRECTORY: ${{ inputs.working_directory }}
+        TARGET_BRANCH: ${{ inputs.branch }}
+        CREATE_BRANCH: ${{ inputs.create_branch }}
+        COMMIT_MESSAGE: ${{ inputs.message }}
+      run: uv run --quiet --script "$ACTION_PATH/push_with_app.py"
